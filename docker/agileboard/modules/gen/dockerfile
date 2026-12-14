@@ -1,0 +1,15 @@
+# 基础镜像
+FROM  openjdk:8-jre
+# author
+MAINTAINER ppyj
+
+# 挂载目录
+VOLUME /home/agileboard
+# 创建目录
+RUN mkdir -p /home/agileboard
+# 指定路径
+WORKDIR /home/agileboard
+# 复制jar文件到路径
+COPY ./jar/agileboard-gen.jar /home/agileboard/agileboard-gen.jar
+# 启动代码生成服务
+ENTRYPOINT ["java","-jar","agileboard-gen.jar"]

@@ -1,0 +1,216 @@
+version : '3.8'
+services:
+  agileboard-nacos:
+    container_name: agileboard-nacos
+    image: nacos/nacos-server
+    build:
+      context: ./nacos
+    environment:
+      - MODE=standalone
+    volumes:
+      - ./nacos/logs/:/home/nacos/logs
+      - ./nacos/conf/application.properties:/home/nacos/conf/application.properties
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    depends_on:
+      - agileboard-mysql
+  agileboard-mysql:
+    container_name: agileboard-mysql
+    image: mysql:5.7
+    build:
+      context: ./mysql
+    ports:
+      - "33706:3306" # 有经验的开发不会直接暴露3306端口
+    volumes:
+      - ./mysql/conf:/etc/mysql/conf.d
+      - ./mysql/logs:/logs
+      - ./mysql/data:/var/lib/mysql
+    command: [
+          'mysqld',
+          '--innodb-buffer-pool-size=2G',
+          '--character-set-server=utf8mb4',
+          '--collation-server=utf8mb4_unicode_ci',
+          '--default-time-zone=+8:00',
+          '--lower-case-table-names=2'
+        ]
+    environment:
+      MYSQL_ROOT_PASSWORD: agileboard #上线修改为复杂密码，否则很容易被黑
+  agileboard-redis:
+    container_name: agileboard-redis
+    image: redis
+    build:
+      context: ./redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/conf/redis.conf:/home/agileboard/redis/redis.conf
+      - ./redis/data:/data
+    command: redis-server /home/agileboard/redis/redis.conf
+  agileboard-gateway:
+    container_name: agileboard-gateway
+    build:
+      context: agileboard/gateway
+      dockerfile: dockerfile
+    ports:
+      - "6880:6880"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-redis
+      - agileboard-nacos
+    links:
+      - agileboard-redis
+      - agileboard-nacos
+  agileboard-auth:
+    container_name: agileboard-auth
+    build:
+      context: agileboard/auth
+      dockerfile: dockerfile
+    ports:
+      - "6800:6800"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-redis
+    links:
+      - agileboard-redis
+  agileboard-system:
+    container_name: agileboard-system
+    build:
+      context: agileboard/modules/system
+      dockerfile: dockerfile
+    ports:
+      - "6801:6801"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-redis
+      - agileboard-mysql
+    links:
+      - agileboard-redis
+      - agileboard-mysql
+  agileboard-gen:
+    container_name: agileboard-gen
+    build:
+      context: agileboard/modules/gen
+      dockerfile: dockerfile
+    ports:
+      - "6802:6802"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-mysql
+    links:
+      - agileboard-mysql
+  agileboard-job:
+    container_name: agileboard-job
+    build:
+      context: agileboard/modules/job
+      dockerfile: dockerfile
+    ports:
+      - "6803:6803"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-mysql
+    links:
+      - agileboard-mysql
+
+  agileboard-project:
+    container_name: agileboard-project
+    build:
+      context: agileboard/modules/project
+      dockerfile: dockerfile
+    ports:
+      - "6806:6806"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-redis
+      - agileboard-mysql
+    links:
+      - agileboard-redis
+      - agileboard-mysql
+
+  agileboard-workflow:
+    container_name: agileboard-workflow
+    build:
+      context: agileboard/modules/workflow
+      dockerfile: dockerfile
+    ports:
+      - "6808:6808"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_DISCOVERY_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR=http://agileboard-nacos:8848
+      - SPRING_CLOUD_NACOS_CONFIG_USERNAME=nacos
+      - SPRING_CLOUD_NACOS_CONFIG_PASSWORD=nacos
+      - SPRING_REDIS_HOST=agileboard-redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      - agileboard-redis
+      - agileboard-mysql
+    links:
+      - agileboard-redis
+      - agileboard-mysql
+
+
+  agileboard-monitor:
+    container_name: agileboard-monitor
+    build:
+      context: agileboard/monitor
+      dockerfile: dockerfile
+    ports:
+      - "6888:6888"
