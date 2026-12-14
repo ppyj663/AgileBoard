@@ -9,6 +9,26 @@
 - **前端工程**：Vue / Element UI
 - **运维监控**：Docker / Spring Boot Admin
 
+## 系统架构
+
+```mermaid
+flowchart LR
+    UI["浏览器 / agileboard-ui (Vue)"] --> GW["agileboard-gateway (6880)<br/>统一鉴权 · 请求体缓存 · Sentinel 限流"]
+
+    GW --> AUTH["agileboard-auth (6800)<br/>登录认证与 Token 签发"]
+    GW --> SYS["agileboard-system (6801)<br/>用户 · 角色 · 菜单 · 字典"]
+    GW --> PROJ["agileboard-project (6806)<br/>项目 · 阶段 · 任务 · 成员"]
+    GW --> WF["agileboard-workflow (6808)<br/>Flowable 审批流 · 全局监听器"]
+    GW --> JOB["agileboard-job (6803)<br/>Quartz 定时调度"]
+
+    AUTH <-->|OpenFeign + InnerAuth| SYS
+    WF <-->|OpenFeign + 桥接表回调| PROJ
+
+    AUTH & SYS & PROJ & WF & JOB --> NACOS[("Nacos<br/>注册中心 / 配置中心")]
+    AUTH & GW & JOB --> REDIS[("Redis / Redisson<br/>登录态 · 分布式锁")]
+    SYS & PROJ & WF & JOB --> MYSQL[("MySQL 8<br/>分库持久化")]
+```
+
 ## 模块划分
 
 | 模块 | 端口 | 说明 |
@@ -45,6 +65,12 @@
    # Node 18+ 如遇 OpenSSL 兼容性问题可设置 NODE_OPTIONS=--openssl-legacy-provider
    npm run dev
    ```
+
+## 已知问题与后续计划
+
+- **审批流历史节点高亮**：审批被驳回或退回至指定节点后，前端历史流程图中的驳回路径高亮样式还不够直观，计划后续完善节点状态着色逻辑。
+- **单元测试覆盖率**：目前仅覆盖核心工具与局部接口，后续计划补充任务状态流转、分布式锁并发防重等模块的回归单元测试。
+- **容器化监控完善**：当前已完成基础微服务与中间件的 Docker 编排，计划继续完善生产环境健康检查与告警通知链路。
 
 ## License
 
