@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.base.datasource.properties.DruidProperties,\
+com.ppyj.agileboard.base.datasource.config.DruidConfig

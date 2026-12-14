@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.api.system.factory.UserFeginFallbackFactory,\
+com.ppyj.agileboard.api.system.factory.LogFeignFallbackFactory

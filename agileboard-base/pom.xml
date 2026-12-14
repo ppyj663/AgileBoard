@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.ppyj.agileboard</groupId>
+        <artifactId>agileboard</artifactId>
+        <version>0.0.1</version>
+    </parent>
+
+    <artifactId>agileboard-base</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        agileboard-base通用模块
+    </description>
+
+
+    <modules>
+        <module>agileboard-base-core</module>
+        <module>agileboard-base-seata</module>
+        <module>agileboard-base-security</module>
+        <module>agileboard-base-sensitive</module>
+        <module>agileboard-base-swagger</module>
+        <module>agileboard-base-datasource</module>
+        <module>agileboard-base-notice</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+
+
+</project>

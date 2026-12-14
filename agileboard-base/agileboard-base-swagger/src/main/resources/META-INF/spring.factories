@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.base.swagger.config.SwaggerAutoConfiguration,\
+com.ppyj.agileboard.base.swagger.config.SwaggerWebConfiguration,\
+com.ppyj.agileboard.base.swagger.config.SwaggerBeanPostProcessor

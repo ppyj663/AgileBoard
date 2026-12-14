@@ -1,0 +1,19 @@
+package com.ppyj.agileboard.base.notice.domain.dto;
+
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * @author ppyj
+ * @date 2023-04-10 10:59
+ */
+@Data
+public class MessageDataDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String msgCode;
+    private Long msgTime;
+    private String wxUserName;
+}

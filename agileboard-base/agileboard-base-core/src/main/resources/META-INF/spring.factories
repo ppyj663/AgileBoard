@@ -1,0 +1,11 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.base.core.utils.spring.SpringUtils,\
+com.ppyj.agileboard.base.core.config.AgileBoardConfig,\
+com.ppyj.agileboard.base.core.config.MetaObjectHandlerConfig,\
+com.ppyj.agileboard.base.core.aspectj.RateLimiterAspect,\
+com.ppyj.agileboard.base.core.config.JacksonConfig,\
+com.ppyj.agileboard.base.core.config.MybatisPlusConfig,\
+com.ppyj.agileboard.base.core.config.ServerConfig,\
+com.ppyj.agileboard.base.core.config.ThreadPoolConfig,\
+com.ppyj.agileboard.base.core.config.redis.RedisConfig,\
+com.ppyj.agileboard.base.core.config.redis.RedisService

@@ -1,0 +1,6 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.base.notice.consumer.OAMessageConsumer,\
+com.ppyj.agileboard.base.notice.service.impl.WorkWxUtilsServiceImpl,\
+com.ppyj.agileboard.base.notice.utils.PublicUtil,\
+com.ppyj.agileboard.base.notice.utils.RocketMqUtils,\
+com.ppyj.agileboard.base.notice.utils.MessageUtils

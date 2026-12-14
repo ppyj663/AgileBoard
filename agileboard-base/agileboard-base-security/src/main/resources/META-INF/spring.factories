@@ -1,0 +1,11 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.ppyj.agileboard.base.security.aspect.InnerAuthAspect,\
+com.ppyj.agileboard.base.security.aspect.PreAuthorizeAspect,\
+com.ppyj.agileboard.base.security.service.TokenService,\
+com.ppyj.agileboard.base.security.handle.GlobalExceptionHandler,\
+com.ppyj.agileboard.base.security.config.WebMvcConfig,\
+com.ppyj.agileboard.base.security.aspect.LogAspect,\
+com.ppyj.agileboard.base.core.config.ResourcesConfig,\
+com.ppyj.agileboard.base.security.service.redisson.RedissonDistributedLock,\
+com.ppyj.agileboard.base.security.aspect.DistributedLockAspect,\
+com.ppyj.agileboard.base.security.config.RedissonConfig
